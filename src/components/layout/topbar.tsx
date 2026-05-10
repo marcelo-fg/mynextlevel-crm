@@ -3,6 +3,7 @@
 import { Bell, Search } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { MobileNav } from "./mobile-nav";
 
 export function Topbar({ title }: { title?: string }) {
   const [query, setQuery] = useState("");
@@ -14,10 +15,13 @@ export function Topbar({ title }: { title?: string }) {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6">
-      <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
-      <div className="flex items-center gap-4">
-        <form onSubmit={handleSearch} className="relative">
+    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 md:px-6">
+      <div className="flex items-center gap-3 overflow-hidden">
+        <MobileNav />
+        <h1 className="text-lg font-semibold text-gray-900 truncate">{title}</h1>
+      </div>
+      <div className="flex items-center gap-2 md:gap-4 shrink-0">
+        <form onSubmit={handleSearch} className="relative hidden sm:block">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input
             type="search"

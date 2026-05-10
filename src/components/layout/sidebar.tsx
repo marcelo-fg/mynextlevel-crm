@@ -10,7 +10,7 @@ import {
   Tag, Bell, Settings, MessageSquare, Inbox,
 } from "lucide-react";
 
-const navItems = [
+export const navItems = [
   { href: "/dashboard",     label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/clients",       label: "Clients",          icon: Users },
   { href: "/vehicules",     label: "Véhicules",        icon: Car },
@@ -28,7 +28,7 @@ export function Sidebar() {
   const waBadge = 0;
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden md:flex w-64 flex-col border-r border-gray-200 bg-white">
       {/* Logo */}
       <div className="flex h-16 items-center gap-3 border-b border-gray-100 px-6">
         <div className="flex h-10 items-center justify-center">
