@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Users, Car, CalendarRange, CreditCard,
-  Tag, Bell, Settings, MessageSquare, MessageCircle,
+  Tag, Bell, Settings, MessageSquare, Inbox,
 } from "lucide-react";
 
 const navItems = [
@@ -19,26 +19,13 @@ const navItems = [
   { href: "/tarifs",        label: "Tarifs",           icon: Tag },
   { href: "/employes",      label: "Équipe",           icon: Users },
   { href: "/notifications", label: "Notifications",    icon: MessageSquare },
-  { href: "/whatsapp",      label: "WhatsApp",         icon: MessageCircle, badge: true },
+  { href: "/communication", label: "Communication",    icon: Inbox, badge: false },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
-  const [waBadge, setWaBadge] = useState(0);
-
-  useEffect(() => {
-    const supabase = createClient();
-    async function load() {
-      const { count } = await supabase
-        .from("conversations_whatsapp")
-        .select("id", { count: "exact", head: true })
-        .eq("statut", "transfere_humain");
-      setWaBadge(count ?? 0);
-    }
-    load();
-    const interval = setInterval(load, 30000);
-    return () => clearInterval(interval);
-  }, []);
+  // TODO: Implement unread badge for unified communication
+  const waBadge = 0;
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white">

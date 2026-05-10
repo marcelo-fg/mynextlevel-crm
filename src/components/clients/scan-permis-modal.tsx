@@ -11,7 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ScanLine, Upload, CheckCircle, AlertCircle, ArrowRight,
-  ArrowLeft, User, Loader2, X,
+  ArrowLeft, User, Loader2, X, Camera
 } from "lucide-react";
 import type { Client } from "@/types/database";
 
@@ -154,7 +154,6 @@ const processFile = useCallback(async (file: File) => {
           ref={fileRef}
           type="file"
           accept="image/*"
-          capture="environment"
           className="hidden"
           onChange={handleFileChange}
         />
@@ -164,7 +163,12 @@ const processFile = useCallback(async (file: File) => {
           ref={dropRef}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
-          onClick={() => fileRef.current?.click()}
+          onClick={() => {
+            if (fileRef.current) {
+              fileRef.current.removeAttribute('capture');
+              fileRef.current.click();
+            }
+          }}
           className="flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/50 p-12 cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-all"
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100">
@@ -177,10 +181,38 @@ const processFile = useCallback(async (file: File) => {
             </p>
             <p className="text-xs text-gray-400 mt-2">JPG, PNG, HEIC — Photo nette, bien éclairée</p>
           </div>
-          <Button type="button" size="sm" variant="outline">
-            <Upload className="h-4 w-4" />
-            Choisir une image
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-3 mt-2">
+            <Button 
+              type="button" 
+              size="sm" 
+              variant="outline"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (fileRef.current) {
+                  fileRef.current.removeAttribute('capture');
+                  fileRef.current.click();
+                }
+              }}
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              Choisir une image
+            </Button>
+            <Button 
+              type="button" 
+              size="sm" 
+              variant="primary"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (fileRef.current) {
+                  fileRef.current.setAttribute('capture', 'environment');
+                  fileRef.current.click();
+                }
+              }}
+            >
+              <Camera className="h-4 w-4 mr-2" />
+              Prendre une photo
+            </Button>
+          </div>
         </div>
 
         {/* Conseils */}

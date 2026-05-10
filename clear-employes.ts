@@ -1,0 +1,23 @@
+import { createClient } from "@supabase/supabase-js";
+import * as dotenv from "dotenv";
+
+dotenv.config({ path: ".env.local" });
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+const supabase = createClient(supabaseUrl, supabaseKey);
+
+async function clearEmployes() {
+  console.log("Suppression des collaborateurs (employes)...");
+  
+  const { error } = await supabase.from("employes").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  
+  if (error) {
+    console.error("Erreur lors de la suppression :", error.message);
+  } else {
+    console.log("Table employes vidée avec succès.");
+  }
+}
+
+clearEmployes();

@@ -11,8 +11,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import type { Client, Vehicule, Tarif, Reservation } from "@/types/database";
 import { differenceInDays, parseISO, isWeekend } from "date-fns";
-import { Calculator, AlertTriangle, Tag } from "lucide-react";
+import { Calculator, AlertTriangle, Tag, ScanLine } from "lucide-react";
 import Link from "next/link";
+import { Modal } from "@/components/ui/modal";
+import { ClientForm } from "@/components/clients/client-form";
+import { Plus } from "lucide-react";
 
 const schema = z.object({
   client_id: z.string().min(1, "Sélectionnez un client"),
@@ -49,6 +52,7 @@ interface ReservationFormProps {
 
 export function ReservationForm({ reservation, defaultClientId, defaultVehiculeId, onSuccess, onCancel }: ReservationFormProps) {
   const [saving, setSaving] = useState(false);
+  const [showScan, setShowScan] = useState(false);
   const [clients, setClients] = useState<Client[]>([]);
   const [vehicules, setVehicules] = useState<Vehicule[]>([]);
   const [tarifs, setTarifs] = useState<Tarif[]>([]);
@@ -95,6 +99,17 @@ export function ReservationForm({ reservation, defaultClientId, defaultVehiculeI
   const dateDebut = watch("date_debut");
   const dateFin   = watch("date_fin");
   const clientId  = watch("client_id");
+  const vehiculeId = watch("vehicule_id");
+
+  // Auto-remplissage du kilométrage de départ selon le véhicule
+  useEffect(() => {
+    if (vehiculeId && !reservation) { // Seulement pour une nouvelle réservation
+      const v = vehicules.find(v => v.id === vehiculeId);
+      if (v && v.kilometrage_actuel !== null) {
+        setValue("km_depart", v.kilometrage_actuel);
+      }
+    }
+  }, [vehiculeId, vehicules, setValue, reservation]);
 
   // Calcul automatique du prix
   useEffect(() => {
@@ -183,6 +198,15 @@ export function ReservationForm({ reservation, defaultClientId, defaultVehiculeI
         .from("reservations").insert(payload).select().single();
       if (created) onSuccess(created);
     }
+
+    // Mise à jour du kilométrage du véhicule si modifié au départ
+    if (data.km_depart) {
+      const v = vehicules.find(v => v.id === data.vehicule_id);
+      if (v && v.kilometrage_actuel !== data.km_depart) {
+        await supabase.from("vehicules").update({ kilometrage_actuel: data.km_depart }).eq("id", data.vehicule_id);
+      }
+    }
+
     setSaving(false);
   };
 
@@ -202,14 +226,30 @@ export function ReservationForm({ reservation, defaultClientId, defaultVehiculeI
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
-        <Select
-          label="Client *"
-          error={errors.client_id?.message}
-          placeholder="Sélectionner un client"
-          {...register("client_id")}
-          options={clients.map((c) => ({ value: c.id, label: `${c.prenom} ${c.nom}` }))}
-        />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex flex-col gap-1 w-full">
+          <label className="text-sm font-medium text-gray-700">Client *</label>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <Select
+                error={errors.client_id?.message}
+                placeholder="Sélectionner un client"
+                {...register("client_id")}
+                options={clients.map((c) => ({ value: c.id, label: `${c.prenom} ${c.nom}` }))}
+              />
+            </div>
+            <Button 
+              type="button" 
+              variant="outline" 
+              className="h-[38px] px-3 shrink-0" 
+              onClick={() => setShowScan(true)}
+              title="Ajouter un nouveau client"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Nouveau client
+            </Button>
+          </div>
+        </div>
         <Select
           label="Véhicule *"
           error={errors.vehicule_id?.message}
@@ -297,6 +337,17 @@ export function ReservationForm({ reservation, defaultClientId, defaultVehiculeI
           {reservation ? "Enregistrer" : "Créer la réservation"}
         </Button>
       </div>
+
+      <Modal isOpen={showScan} onClose={() => setShowScan(false)} title="Nouveau client" size="lg">
+        <ClientForm
+          onSuccess={(client) => {
+            setShowScan(false);
+            setClients(prev => [...prev, client].sort((a, b) => a.nom.localeCompare(b.nom)));
+            setValue("client_id", client.id); // Auto-sélectionne le nouveau client
+          }}
+          onCancel={() => setShowScan(false)}
+        />
+      </Modal>
     </form>
   );
 }

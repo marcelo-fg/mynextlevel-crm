@@ -56,7 +56,31 @@ export function SignaturePad({ onSign, onCancel, title, subtitle }: SignaturePad
   useEffect(() => {
     const timeout = setTimeout(initCanvas, 100);
     const timeout2 = setTimeout(initCanvas, 400);
-    return () => { clearTimeout(timeout); clearTimeout(timeout2); };
+    
+    // Force smartphone landscape orientation if supported
+    if (typeof screen !== "undefined" && screen.orientation && "lock" in screen.orientation) {
+      try {
+        // Some TS environments don't have the lock method fully typed
+        (screen.orientation as any).lock("landscape").catch((err: Error) => {
+          console.log("Impossible de bloquer l'orientation :", err.message);
+        });
+      } catch (e) {
+        console.log("screen.orientation.lock not fully supported");
+      }
+    }
+
+    return () => { 
+      clearTimeout(timeout); 
+      clearTimeout(timeout2); 
+      
+      if (typeof screen !== "undefined" && screen.orientation && "unlock" in screen.orientation) {
+        try {
+          screen.orientation.unlock();
+        } catch (e) {
+          // ignore
+        }
+      }
+    };
   }, [initCanvas]);
 
   const getPos = (e: React.MouseEvent | React.TouchEvent, canvas: HTMLCanvasElement) => {

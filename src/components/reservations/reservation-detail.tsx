@@ -152,12 +152,15 @@ export function ReservationDetail({ id }: { id: string }) {
 
           {/* Télécharger contrat signé */}
           {contratSigne && contratSigneUrl && (
-            <Button variant="outline" asChild>
-              <a href={contratSigneUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                <Download className="h-4 w-4" />
-                Contrat signé
-              </a>
-            </Button>
+            <a
+              href={contratSigneUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium hover:bg-gray-50 transition-colors"
+            >
+              <Download className="h-4 w-4" />
+              Contrat signé
+            </a>
           )}
 
           <Button variant="outline" onClick={() => setShowPDF(true)}>

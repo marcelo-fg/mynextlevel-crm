@@ -321,3 +321,43 @@ EXECUTE FUNCTION update_kilometrage_retour();
 -- ALTER TABLE paiements ENABLE ROW LEVEL SECURITY;
 -- ALTER TABLE cautions ENABLE ROW LEVEL SECURITY;
 -- ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+
+-- ============================================================
+-- MODULE DE COMMUNICATION UNIFIEE (Email, WhatsApp, IA)
+-- ============================================================
+
+CREATE TYPE canal_communication AS ENUM ('email', 'whatsapp');
+
+CREATE TABLE conversations_omnicanal (
+  id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  canal             canal_communication NOT NULL,
+  contact_id        TEXT NOT NULL, -- Numéro de téléphone ou adresse email
+  client_id         UUID REFERENCES clients(id) ON DELETE SET NULL,
+  statut            TEXT NOT NULL DEFAULT 'ouvert', -- ouvert, ferme, en_attente
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_convs_canal ON conversations_omnicanal (canal);
+CREATE INDEX idx_convs_contact ON conversations_omnicanal (contact_id);
+
+CREATE TABLE messages_omnicanal (
+  id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  conversation_id   UUID NOT NULL REFERENCES conversations_omnicanal(id) ON DELETE CASCADE,
+  direction         TEXT NOT NULL CHECK (direction IN ('entrant', 'sortant')),
+  contenu           TEXT NOT NULL,
+  is_html           BOOLEAN DEFAULT FALSE,
+  ia_classification TEXT, -- ex: demande_devis, urgent, spam, divers
+  timestamp         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_msgs_conv ON messages_omnicanal (conversation_id);
+CREATE INDEX idx_msgs_timestamp ON messages_omnicanal (timestamp);
+
+CREATE TABLE parametres_canaux (
+  id                UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  canal             canal_communication NOT NULL UNIQUE,
+  config_json       JSONB NOT NULL DEFAULT '{}',
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+

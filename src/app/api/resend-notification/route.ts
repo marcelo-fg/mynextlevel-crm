@@ -4,7 +4,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 export async function POST(req: NextRequest) {
   try {
     const { notificationId } = await req.json();
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
 
     const { data: notif } = await supabase
       .from("notifications")

@@ -1,0 +1,17 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_SUPABASE_URL=https://waonflnubpqlicffnkqr.supabase.co'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indhb25mbG51YnBxbGljZmZua3FyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3NDczMjIsImV4cCI6MjA5MTMyMzMyMn0.T_tZH4ucQxyoAPT-XZ18OH7vynwjJwbOxbcp82QphkQ'
+      - '-t'
+      - 'europe-west1-docker.pkg.dev/mynextlevel-crm/cloud-run-source-deploy/garage-crm:latest'
+      - '.'
+images:
+  - 'europe-west1-docker.pkg.dev/mynextlevel-crm/cloud-run-source-deploy/garage-crm:latest'
+options:
+  machineType: 'E2_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY
+timeout: '1200s'

@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       // Si conversion échoue, on tente l'upload tel quel
     }
 
-    const supabase = await createClient();
+    const supabase = await createServerSupabaseClient();
     const storagePath = `${path}/${Date.now()}-${file.name.replace(/[^a-z0-9.]/gi, "_").toLowerCase()}`;
 
     const { error } = await supabase.storage

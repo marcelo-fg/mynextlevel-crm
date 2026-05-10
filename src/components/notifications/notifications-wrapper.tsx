@@ -197,7 +197,7 @@ export function NotificationsWrapper() {
               <TableTh>Message</TableTh>
               <TableTh>Prévu le</TableTh>
               <TableTh>Statut</TableTh>
-              <TableTh></TableTh>
+              <TableTh>&nbsp;</TableTh>
             </TableRow>
           </TableHead>
           <TableBody>
